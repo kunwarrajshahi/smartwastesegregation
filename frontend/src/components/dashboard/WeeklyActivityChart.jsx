@@ -45,7 +45,7 @@ export const WeeklyActivityChart = () => {
           setData(formatted);
           setIsLive(true);
           const total = formatted.reduce((acc, curr) => acc + curr.scans, 0);
-          setTotalWeeklyScans(`${total} Active Telemetry Logs`);
+          setTotalWeeklyScans(`${total} scans this week`);
         }
       } catch (err) {
         console.warn('Could not load live weekly trends:', err);
@@ -59,10 +59,10 @@ export const WeeklyActivityChart = () => {
     <Card className="h-full flex flex-col">
       <CardHeader
         action={
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
             <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                isLive ? 'bg-emerald-500 animate-pulse' : 'bg-forest-700'
+              className={`w-2 h-2 rounded-full ${
+                isLive ? 'bg-emerald-500' : 'bg-forest-700'
               }`}
             />
             <span>{totalWeeklyScans}</span>

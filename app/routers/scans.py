@@ -34,17 +34,32 @@ def get_scans(
     limit: Optional[int] = Query(None, ge=1, le=100, description="Alias for page_size"),
     category: Optional[str] = Query(None, description="Filter by predicted category"),
     search: Optional[str] = Query(None, description="Search by filename or scan ID"),
-    user_only: bool = Query(False, description="Filter to current user's scans only"),
+    all_users: bool = Query(False, description="Admins only: view all users' scans"),
+    user_only: bool = Query(True, description="Filter to current user's scans only"),
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_current_user),
 ):
-    """Retrieves paginated scan history with dynamic searching and category filtering."""
+    """Retrieves paginated scan history isolated strictly to the authenticated user's ID."""
+    effective_size = limit if (limit is not None and isinstance(limit, int)) else (page_size if isinstance(page_size, int) else 10)
+    effective_page = page if isinstance(page, int) else 1
+
+    # Unauthenticated requests receive no scan history
+    if not current_user:
+        return ScanListResponse(
+            items=[],
+            total=0,
+            page=effective_page,
+            page_size=effective_size,
+            pages=0,
+        )
+
     query = db.query(Scan)
 
-    effective_size = limit if limit is not None else page_size
-
-    # Optional user isolation
-    if user_only and current_user:
+    # Scans isolation: only show scans from the authenticated user's ID
+    # Only an admin can view all users' scans if they explicitly pass all_users=True
+    if current_user.role == "admin" and all_users:
+        pass
+    else:
         query = query.filter(Scan.user_id == current_user.id)
 
     # Category filter
@@ -70,7 +85,7 @@ def get_scans(
     # Order newest first
     items = (
         query.order_by(desc(Scan.created_at))
-        .offset((page - 1) * effective_size)
+        .offset((effective_page - 1) * effective_size)
         .limit(effective_size)
         .all()
     )
@@ -78,7 +93,7 @@ def get_scans(
     return ScanListResponse(
         items=[ScanItemResponse.from_orm(item) for item in items],
         total=total,
-        page=page,
+        page=effective_page,
         page_size=effective_size,
         pages=pages,
     )
@@ -89,7 +104,11 @@ def get_scans(
     response_model=ScanItemResponse,
     summary="Get Single Scan Detail",
 )
-def get_scan(scan_id: str, db: Session = Depends(get_db)):
+def get_scan(
+    scan_id: str,
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_current_user),
+):
     """Retrieves detailed information and telemetry for a specific scan."""
     scan = db.query(Scan).filter(Scan.id == scan_id).first()
     if not scan:
@@ -97,6 +116,19 @@ def get_scan(scan_id: str, db: Session = Depends(get_db)):
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Scan record with ID '{scan_id}' was not found.",
         )
+
+    if not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required to view scan details.",
+        )
+
+    if current_user.role != "admin" and scan.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied. You can only view scans recorded under your account.",
+        )
+
     return ScanItemResponse.from_orm(scan)
 
 
@@ -119,8 +151,20 @@ def verify_scan(
             detail=f"Scan record with ID '{scan_id}' was not found.",
         )
 
+    if not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required to verify scans.",
+        )
+
+    if current_user.role != "admin" and scan.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied. You can only verify scans recorded under your account.",
+        )
+
     scan.is_verified = True
-    scan.verified_by = current_user.full_name if current_user else "Auditor"
+    scan.verified_by = current_user.full_name or current_user.email
     if req.verified_class:
         scan.predicted_class = req.verified_class
     if req.notes:
@@ -140,6 +184,7 @@ def verify_scan(
 def delete_scan(
     scan_id: str,
     db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_current_user),
 ):
     """Deletes a scan record and removes any stored image on disk."""
     scan = db.query(Scan).filter(Scan.id == scan_id).first()
@@ -147,6 +192,18 @@ def delete_scan(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Scan record with ID '{scan_id}' was not found.",
+        )
+
+    if not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required to delete scans.",
+        )
+
+    if current_user.role != "admin" and scan.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied. You can only delete scans recorded under your account.",
         )
 
     # Remove image file if stored

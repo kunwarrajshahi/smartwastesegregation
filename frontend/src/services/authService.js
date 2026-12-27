@@ -12,10 +12,10 @@ export const USER_STORAGE_KEY = 'user';
  * Register a new user account.
  * Endpoint: POST /api/auth/register
  */
-export async function register({ email, password, full_name, role = 'operator' }) {
+export async function register({ email, password, full_name }) {
   const result = await apiRequest('/api/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ email, password, full_name, role }),
+    body: JSON.stringify({ email, password, full_name }),
   });
 
   if (result.access_token) {

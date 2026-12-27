@@ -72,6 +72,14 @@ RealWaste/
 dataset/
 captured_images/
 outputs/
+uploads/
+*.db
+*.sqlite
+*.sqlite3
+
+# Frontend dependencies and build artifacts
+frontend/node_modules/
+frontend/dist/
 
 # Model training artifacts
 *.pt

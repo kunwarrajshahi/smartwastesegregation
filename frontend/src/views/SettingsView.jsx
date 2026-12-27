@@ -1,17 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Sliders,
   Cpu,
-  Bell,
   Shield,
   Save,
   RotateCcw,
-  Sparkles,
   Server,
-  Layers,
   Check,
-  Recycle,
-  CheckCircle2,
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../design-system/Card';
@@ -101,9 +95,9 @@ export const SettingsView = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="System Configuration"
-        subtitle="Manage edge AI inference weights, pneumatic actuator timing, safety interlocks, and stream guidelines."
-        breadcrumbs={['EcoSort AI', 'Administration', 'Settings']}
+        title="Settings"
+        subtitle="Configure classification thresholds, hardware options, and recycling rules."
+        breadcrumbs={['EcoSort', 'Settings']}
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -141,10 +135,10 @@ export const SettingsView = () => {
             >
               <CardTitle className="flex items-center gap-2">
                 <Cpu size={18} className="text-forest-700" />
-                AI Model & Inference Engine
+                Model & Classification
               </CardTitle>
               <CardDescription>
-                Select neural architecture and minimum confidence gates for automatic sorting
+                Choose the classification model and minimum confidence threshold
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -285,10 +279,10 @@ export const SettingsView = () => {
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
                 <div className="space-y-0.5">
                   <div className="text-xs font-semibold text-slate-800">
-                    High-Resolution Telemetry Logging
+                    Save Scan Images for Training
                   </div>
                   <div className="text-[11px] text-slate-500">
-                    Save cropped bounding box images to database for continuous retraining
+                    Keep uploaded images to help improve future model accuracy
                   </div>
                 </div>
                 <input
@@ -333,21 +327,8 @@ export const SettingsView = () => {
               </div>
               <div className="flex items-center justify-between py-2">
                 <span className="text-slate-500">Database Engine</span>
-                <span className="font-mono text-slate-700">SQLite (smart_waste.db)</span>
+                <span className="font-mono text-slate-700">SQLite</span>
               </div>
-            </CardContent>
-          </Card>
-
-          {/* Quick Support / Version Info */}
-          <Card className="bg-forest-50/60 border-forest-200/70">
-            <CardContent className="p-4 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-forest-900">
-                <Sparkles size={16} className="text-forest-700" />
-                EcoSort Design System v1.0
-              </div>
-              <p className="text-[11px] text-forest-800/80 leading-relaxed">
-                Adheres strictly to the Forest Green light-mode palette (#F7FAF8 background, white cards, subtle borders, and professional typography).
-              </p>
             </CardContent>
           </Card>
         </div>

@@ -14,7 +14,8 @@ export async function getScans({
   limit = 10,
   search = '',
   category = '',
-  user_only = false,
+  user_only = true,
+  all_users = false,
 } = {}) {
   const params = new URLSearchParams();
   if (page) params.append('page', String(page));
@@ -24,6 +25,7 @@ export async function getScans({
     params.append('category', category.trim());
   }
   if (user_only) params.append('user_only', 'true');
+  if (all_users) params.append('all_users', 'true');
 
   const query = params.toString() ? `?${params.toString()}` : '';
   return await apiRequest(`/api/scans${query}`, {

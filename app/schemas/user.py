@@ -1,17 +1,28 @@
 """User and Authentication Schemas."""
 
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, EmailStr, Field
 
 
 class UserRegisterRequest(BaseModel):
-    """Payload for user registration."""
+    """Payload for public user registration (role is always assigned server-side)."""
 
     email: EmailStr = Field(..., description="Unique email address for login.")
     password: str = Field(..., min_length=6, description="Password (at least 6 characters).")
     full_name: str = Field(..., min_length=2, max_length=100, description="User full display name.")
-    role: Optional[str] = Field("operator", description="Role: 'operator', 'analyst', or 'admin'.")
+
+
+class AdminCreateUserRequest(BaseModel):
+    """Payload for administrator-only account provisioning."""
+
+    email: EmailStr = Field(..., description="Unique email address for login.")
+    password: str = Field(..., min_length=6, description="Password (at least 6 characters).")
+    full_name: str = Field(..., min_length=2, max_length=100, description="User full display name.")
+    role: Literal["admin", "operator", "analyst"] = Field(
+        "operator",
+        description="Assigned role: 'operator', 'analyst', or 'admin'.",
+    )
 
 
 class UserLoginRequest(BaseModel):

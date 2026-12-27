@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
 from app.schemas.user import (
+    AdminCreateUserRequest,
     TokenResponse,
     UserLoginRequest,
     UserRegisterRequest,
@@ -103,7 +104,7 @@ def require_role(allowed_roles: List[str]):
     summary="Register New User",
 )
 def register(req: UserRegisterRequest, db: Session = Depends(get_db)):
-    """Registers a new user and returns JWT token."""
+    """Registers a new standard user account (always assigned role 'operator') and returns JWT."""
     existing = db.query(User).filter(User.email == req.email.lower()).first()
     if existing:
         raise HTTPException(
@@ -111,13 +112,14 @@ def register(req: UserRegisterRequest, db: Session = Depends(get_db)):
             detail="An account with this email already exists.",
         )
 
-    role = req.role if req.role in ["admin", "operator", "analyst"] else "operator"
+    # Never trust client-supplied roles on public registration.
+    assigned_role = "operator"
 
     user = User(
         email=req.email.lower(),
         hashed_password=hash_password(req.password),
         full_name=req.full_name,
-        role=role,
+        role=assigned_role,
         is_active=True,
     )
     db.add(user)
@@ -136,6 +138,42 @@ def register(req: UserRegisterRequest, db: Session = Depends(get_db)):
         expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         user=UserResponse.from_orm(user),
     )
+
+
+@router.post(
+    "/admin/users",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create User Account (Admin Only)",
+)
+def admin_create_user(
+    req: AdminCreateUserRequest,
+    current_admin: User = Depends(require_role(["admin"])),
+    db: Session = Depends(get_db),
+):
+    """Creates a user account with an explicit role. Restricted to authenticated administrators."""
+    existing = db.query(User).filter(User.email == req.email.lower()).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An account with this email already exists.",
+        )
+
+    user = User(
+        email=req.email.lower(),
+        hashed_password=hash_password(req.password),
+        full_name=req.full_name,
+        role=req.role,
+        is_active=True,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    logger.info(
+        f"Admin {current_admin.email} created user {user.email} with role '{user.role}'"
+    )
+    return UserResponse.from_orm(user)
 
 
 @router.post(

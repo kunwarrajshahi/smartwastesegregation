@@ -4,7 +4,7 @@ import Button from '../../design-system/Button';
 import Badge from '../../design-system/Badge';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../design-system/Toast';
-import { LogIn, UserPlus, Mail, Lock, User, Shield, AlertCircle } from 'lucide-react';
+import { LogIn, UserPlus, Mail, Lock, User, AlertCircle } from 'lucide-react';
 
 export const AuthModal = () => {
   const { isAuthModalOpen, closeAuthModal, authModalMode, login, register } = useAuth();
@@ -14,7 +14,6 @@ export const AuthModal = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState('operator');
   const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -42,7 +41,6 @@ export const AuthModal = () => {
           email,
           password,
           full_name: fullName,
-          role,
         });
         toast.success('Account Created', 'Your account has been registered and signed in.');
       }
@@ -61,11 +59,11 @@ export const AuthModal = () => {
     <Modal
       isOpen={isAuthModalOpen}
       onClose={closeAuthModal}
-      title={mode === 'login' ? 'Sign in to Smart Waste' : 'Create System Account'}
+      title={mode === 'login' ? 'Sign in to EcoSort' : 'Create an account'}
       subtitle={
         mode === 'login'
-          ? 'Enter your credentials to access telemetry, audit logs, and controls.'
-          : 'Register a new operator, analyst, or administrator account.'
+          ? 'Sign in to view your scan history, analytics, and settings.'
+          : 'Register a new account to save your classifications.'
       }
       size="md"
     >
@@ -161,24 +159,6 @@ export const AuthModal = () => {
             <p className="text-[11px] text-slate-400 mt-1">Minimum 6 characters.</p>
           )}
         </div>
-
-        {mode === 'register' && (
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Role Authorization</label>
-            <div className="relative">
-              <Shield className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="w-full pl-10 pr-3.5 py-2 text-sm bg-[#F7FAF8] border border-slate-200 rounded-xl focus:bg-white focus:border-forest-600 focus:outline-none transition-all text-slate-800"
-              >
-                <option value="operator">Operator (Classify & Log Waste)</option>
-                <option value="analyst">Analyst (Metrics & Reporting)</option>
-                <option value="admin">Administrator (Full Access & Rules)</option>
-              </select>
-            </div>
-          </div>
-        )}
 
         <div className="pt-2">
           <Button

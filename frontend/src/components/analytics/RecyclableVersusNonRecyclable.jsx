@@ -94,9 +94,9 @@ export const RecyclableVersusNonRecyclable = () => {
               }`}
             >
               <span
-                className={`w-1.5 h-1.5 rounded-full ${isLive ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}
+                className={`w-1.5 h-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-slate-400'}`}
               />
-              {isLive ? `Live Telemetry (${total} DB scans)` : 'RealWaste Benchmark'}
+              {isLive ? `${total} scans` : 'Dataset baseline'}
             </span>
           </div>
         }

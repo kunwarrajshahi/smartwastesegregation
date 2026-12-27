@@ -5,26 +5,21 @@ import {
   BarChart3,
   History,
   Settings,
-  Sparkles,
   Boxes,
-  ShieldCheck,
   X,
-  ExternalLink,
   User as UserIcon,
 } from 'lucide-react';
-import Badge from '../design-system/Badge';
 import { useAuth } from '../context/AuthContext';
 
 export const PRIMARY_NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'detection', label: 'Waste Detection', icon: Scan, badge: 'AI Live' },
+  { id: 'detection', label: 'Waste Detection', icon: Scan },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'history', label: 'Scan History', icon: History, badge: '9 Classes' },
+  { id: 'history', label: 'Scan History', icon: History },
 ];
 
 export const SECONDARY_NAV_ITEMS = [
   { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'showcase', label: 'Design System', icon: Sparkles, badge: 'Tokens' },
 ];
 
 export const Sidebar = ({
@@ -61,11 +56,11 @@ export const Sidebar = ({
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-slate-900 tracking-tight text-base">
-                  EcoSort<span className="text-forest-700">.AI</span>
+                  EcoSort
                 </span>
               </div>
               <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
-                Smart Waste Segregation
+                Waste Segregation
               </p>
             </div>
           </div>
@@ -85,13 +80,13 @@ export const Sidebar = ({
           {/* Main 4 Pages */}
           <div>
             <div className="px-3 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              Navigation Pages
+              Menu
             </div>
             <nav className="space-y-1">
               {PRIMARY_NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
-                const badgeLabel = item.id === 'history' ? `${historyCount}` : item.badge;
+                const badgeLabel = item.id === 'history' && historyCount > 0 ? `${historyCount}` : null;
 
                 return (
                   <button
@@ -123,8 +118,6 @@ export const Sidebar = ({
                         className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold tracking-wide ${
                           isActive
                             ? 'bg-forest-700 text-forest-100'
-                            : item.badge === 'AI Live'
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-slate-100 text-slate-600'
                         }`}
                       >
@@ -137,24 +130,10 @@ export const Sidebar = ({
             </nav>
           </div>
 
-          {/* Model Status Card */}
-          <div className="p-3.5 rounded-xl bg-forest-50/70 border border-forest-200/60 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-forest-900 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                ResNet18 Classifier
-              </span>
-              <span className="text-[10px] text-forest-700 font-mono">v1.0</span>
-            </div>
-            <p className="text-[11px] text-forest-800/80 leading-relaxed">
-              Trained on 4,752 RealWaste photos. Softmax scoring across 9 municipal classes.
-            </p>
-          </div>
-
           {/* System & Tools */}
           <div>
             <div className="px-3 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              Preferences & Tokens
+              System
             </div>
             <nav className="space-y-1">
               {SECONDARY_NAV_ITEMS.map((item) => {
@@ -215,7 +194,7 @@ export const Sidebar = ({
                   {user.full_name || 'System Operator'}
                 </p>
                 <p className="text-[11px] text-forest-700 capitalize truncate">
-                  {user.role} • Plant Alpha
+                  {user.role}
                 </p>
               </div>
             </div>
@@ -228,8 +207,8 @@ export const Sidebar = ({
                 <UserIcon size={16} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold text-slate-800">Operator Guest</p>
-                <p className="text-[11px] text-forest-700 font-medium">Click to Sign In →</p>
+                <p className="text-xs font-semibold text-slate-800">Guest</p>
+                <p className="text-[11px] text-forest-700 font-medium">Sign in</p>
               </div>
             </div>
           )}

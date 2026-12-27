@@ -4,15 +4,17 @@ import Badge, { ConfidenceBadge } from '../../design-system/Badge';
 import Button from '../../design-system/Button';
 import { WASTE_CATEGORIES, normalizeCategoryKey } from '../../design-system/tokens';
 import { resolveImageUrl, formatTimeAgo } from '../../utils/formatters';
-import { History, Eye, ArrowRight, RefreshCw, CheckCircle2, Clock, Sparkles } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { History, Eye, ArrowRight, RefreshCw, CheckCircle2, Clock, Scan, LogIn } from 'lucide-react';
 
 export const RecentPredictionsList = ({
   predictions = [],
   onSelectScan,
   onViewAllClick,
-  isBackendOnline = true,
+  onScanClick,
   onRefreshScans,
 }) => {
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleManualRefresh = async () => {
@@ -56,45 +58,30 @@ export const RecentPredictionsList = ({
           </div>
         }
       >
-        <div className="flex items-center gap-2.5">
-          <CardTitle className="flex items-center gap-2">
-            <History size={18} className="text-forest-700" />
-            Recent Prediction History
-          </CardTitle>
-          <span
-            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-              isBackendOnline
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                : 'bg-slate-100 text-slate-600 border-slate-200'
-            }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isBackendOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
-              }`}
-            />
-            {isBackendOnline ? `Live Database (${predictions.length} scans)` : 'Offline Telemetry'}
-          </span>
-        </div>
+        <CardTitle className="flex items-center gap-2">
+          <History size={18} className="text-forest-700" />
+          Recent Scans
+        </CardTitle>
         <CardDescription>
-          Real-time optical segregation stream from municipal sorter conveyor & upload telemetry
+          Your most recently classified waste items
         </CardDescription>
       </CardHeader>
 
       <CardContent noPadding>
-        {/* Stream Status Banner */}
+        {/* Account Banner */}
         <div className="px-5 py-2.5 bg-forest-50/50 border-b border-forest-100/60 flex flex-wrap items-center justify-between text-xs text-forest-900 gap-2">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-forest-600 shrink-0" />
             <span className="font-medium text-slate-700">
-              Showing top 5 most recent classifications stored in SQLite database
+              {isAuthenticated && user?.email
+                ? `Showing scans for ${user.email}`
+                : 'Sign in to access your saved classifications'}
             </span>
           </div>
-          <div className="flex items-center gap-2 font-mono text-[11px] text-forest-700 shrink-0">
-            <span>ResNet18 Fine-Tuned</span>
-            <span>•</span>
-            <span>9 Classes</span>
-          </div>
+          {isAuthenticated && predictions.length > 0 && (
+            <span className="text-[11px] font-medium text-forest-700 shrink-0">
+              {predictions.length} {predictions.length === 1 ? 'scan' : 'scans'}
+            </span>
+          )}
         </div>
 
         {displayScans.length === 0 ? (
@@ -102,18 +89,33 @@ export const RecentPredictionsList = ({
             <div className="w-12 h-12 rounded-2xl bg-forest-50 text-forest-700 flex items-center justify-center mx-auto mb-3 border border-forest-100">
               <History size={24} />
             </div>
-            <h4 className="text-sm font-bold text-slate-800">No Scans Recorded Yet</h4>
+            <h4 className="text-sm font-bold text-slate-800">
+              {isAuthenticated ? 'No scans yet' : 'Sign in to view your history'}
+            </h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">
-              Run your first image classification in the Waste Detection studio to stream live telemetry here.
+              {isAuthenticated
+                ? 'Upload an image in Waste Detection to see your recent classifications here.'
+                : 'Scan history is private to your account. Sign in to view and save your classifications.'}
             </p>
-            {onViewAllClick && (
+            {isAuthenticated ? (
+              (onScanClick || onViewAllClick) && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  leftIcon={Scan}
+                  onClick={onScanClick || onViewAllClick}
+                >
+                  Scan an Image
+                </Button>
+              )
+            ) : (
               <Button
                 size="sm"
                 variant="primary"
-                leftIcon={Sparkles}
-                onClick={onViewAllClick}
+                leftIcon={LogIn}
+                onClick={() => openAuthModal && openAuthModal('login')}
               >
-                Perform First Scan
+                Sign In
               </Button>
             )}
           </div>

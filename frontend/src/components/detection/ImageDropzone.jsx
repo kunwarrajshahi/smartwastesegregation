@@ -95,14 +95,14 @@ export const ImageDropzone = ({ onImageSelected, onError }) => {
       />
 
       <div className="w-16 h-16 rounded-2xl bg-forest-50 text-forest-700 flex items-center justify-center mb-4 border border-forest-100 shadow-xs">
-        <UploadCloud size={30} className={isDragOver ? 'animate-bounce' : ''} />
+        <UploadCloud size={30} className={`transition-transform ${isDragOver ? 'scale-110' : ''}`} />
       </div>
 
       <h4 className="text-base font-bold text-slate-800 mb-1">
         Drag and drop your waste image here
       </h4>
       <p className="text-xs sm:text-sm text-slate-500 max-w-sm mb-4 leading-relaxed">
-        Upload photos of bottles, cardboard boxes, organic scraps, cans, or packaging for automated AI classification.
+        Upload photos of bottles, cardboard, food scraps, cans, or packaging to identify the right disposal bin.
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-2 mb-4">

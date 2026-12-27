@@ -70,14 +70,11 @@ export const PredictionResultCard = ({
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                FastAPI ResNet18 Prediction
+                Detected Category
               </span>
               <Badge variant={cat.recyclabilityType} size="xs">
                 {cat.recyclability}
               </Badge>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/80 border border-slate-200 text-slate-700 font-semibold">
-                POST /predict 200 OK
-              </span>
             </div>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               {cat.name}
@@ -130,12 +127,8 @@ export const PredictionResultCard = ({
                   <span className="font-semibold text-slate-800">{cat.recyclability}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span className="text-slate-400">Target Resolution</span>
-                  <span className="font-mono text-slate-800">224 x 224 px (RGB)</span>
-                </div>
-                <div className="flex justify-between text-slate-600">
-                  <span className="text-slate-400">Model Checkpoint</span>
-                  <span className="font-mono text-slate-800">models/best_model.pth</span>
+                  <span className="text-slate-400">Image Size</span>
+                  <span className="font-mono text-slate-800">224 × 224 px</span>
                 </div>
               </div>
             </CardContent>
@@ -147,15 +140,15 @@ export const PredictionResultCard = ({
           <Card>
             <CardHeader
               action={
-                <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
+                <span className="text-xs text-slate-400 flex items-center gap-1">
                   <Cpu size={14} className="text-forest-700" />
-                  Softmax Distribution
+                  Top Scores
                 </span>
               }
             >
-              <CardTitle className="text-sm">Candidate Class Probabilities</CardTitle>
+              <CardTitle className="text-sm">Class Probabilities</CardTitle>
               <CardDescription>
-                Predictions returned by the PyTorch ResNet18 classifier
+                Confidence breakdown across top matching categories
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3.5">
@@ -236,10 +229,10 @@ export const PredictionResultCard = ({
         </div>
       </div>
 
-      {/* Bottom Sticky Action Bar: Scan Another Image Button */}
+      {/* Bottom Action Bar */}
       <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-card flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="text-xs text-slate-500">
-          Result recorded from <span className="font-semibold text-slate-800">FastAPI POST /predict</span>.
+          Result saved to your scan history.
         </div>
         <Button
           variant="primary"

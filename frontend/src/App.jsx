@@ -2,25 +2,23 @@ import React, { useState } from 'react';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import { ToastProvider, useToast } from './design-system/Toast';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import AuthModal from './components/auth/AuthModal';
 import DashboardView from './views/DashboardView';
 import WasteDetectionView from './views/WasteDetectionView';
 import AnalyticsView from './views/AnalyticsView';
 import ScanHistoryView from './views/ScanHistoryView';
 import SettingsView from './views/SettingsView';
-import ShowcaseView from './views/ShowcaseView';
 import ScanDetailModal from './components/ScanDetailModal';
 import QuickScanModal from './components/QuickScanModal';
-import { INITIAL_PREDICTION_HISTORY } from './data/mockData';
 import { usePrediction } from './hooks/usePrediction';
 import scanService from './services/scanService';
-import { API_BASE_URL } from './services/api';
 import { normalizeCategoryKey } from './design-system/tokens';
 import { resolveImageUrl, formatTimeAgo } from './utils/formatters';
 
 function AppContent() {
   const toast = useToast();
+  const { user, isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [selectedScanDetail, setSelectedScanDetail] = useState(null);
@@ -32,14 +30,21 @@ function AppContent() {
     autoCheckHealth: true,
   });
 
-  // Shared prediction history state
-  const [scansHistory, setScansHistory] = useState(INITIAL_PREDICTION_HISTORY);
+  // Shared prediction history state isolated strictly to the authenticated user
+  const [scansHistory, setScansHistory] = useState([]);
+  const [isLoadingScans, setIsLoadingScans] = useState(false);
 
-  // Sync persistent scans from backend database
+  // Sync persistent scans from backend database strictly for current logged-in user
   const loadScans = React.useCallback(async () => {
+    if (!isAuthenticated) {
+      setScansHistory([]);
+      return;
+    }
+
+    setIsLoadingScans(true);
     try {
-      const response = await scanService.getScans({ page: 1, limit: 50 });
-      if (response?.items && response.items.length > 0) {
+      const response = await scanService.getScans({ page: 1, limit: 100, user_only: true });
+      if (response && Array.isArray(response.items)) {
         const dbScans = response.items.map((item) => {
           const rawCat = normalizeCategoryKey(item.predicted_class || 'plastic');
           const fullImg = resolveImageUrl(item.image_url);
@@ -67,15 +72,20 @@ function AppContent() {
           };
         });
         setScansHistory(dbScans);
+      } else {
+        setScansHistory([]);
       }
     } catch (err) {
-      console.warn('Unable to load persistent scans from DB, falling back to local history:', err);
+      console.warn('Unable to load persistent scans from DB for user:', err);
+      setScansHistory([]);
+    } finally {
+      setIsLoadingScans(false);
     }
-  }, []);
+  }, [isAuthenticated, user?.id]);
 
   React.useEffect(() => {
     loadScans();
-  }, [loadScans, isBackendOnline]);
+  }, [loadScans, isBackendOnline, isAuthenticated, user?.id]);
 
   // When a new image is analyzed on the Waste Detection page, prepend to history
   const handleNewPrediction = (newScan) => {
@@ -181,7 +191,6 @@ function AppContent() {
             setGlobalSearch(term);
             setActiveTab('history');
           }}
-          isBackendOnline={isBackendOnline}
         />
 
         {/* 3. Primary Page Switcher */}
@@ -217,9 +226,8 @@ function AppContent() {
             />
           )}
 
-          {/* System Settings & Design System Living Catalog */}
+          {/* Settings */}
           {activeTab === 'settings' && <SettingsView />}
-          {activeTab === 'showcase' && <ShowcaseView />}
         </main>
       </div>
 

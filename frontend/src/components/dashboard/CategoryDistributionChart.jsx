@@ -45,7 +45,7 @@ export const CategoryDistributionChart = () => {
                 : 'bg-slate-100 text-slate-500 border-slate-200'
             }`}
           >
-            {isLive ? 'Live DB' : 'RealWaste'}
+            {isLive ? 'Recorded' : 'RealWaste'}
           </span>
         }
       >
@@ -55,8 +55,8 @@ export const CategoryDistributionChart = () => {
         </CardTitle>
         <CardDescription>
           {isLive
-            ? 'Distribution across waste streams recorded in system database'
-            : 'Distribution across all 9 waste streams in the RealWaste benchmark'}
+            ? 'Distribution across all 9 recorded waste categories'
+            : 'Distribution across all 9 waste categories in the RealWaste dataset'}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col justify-between">
@@ -91,7 +91,7 @@ export const CategoryDistributionChart = () => {
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span className="text-xl font-bold text-slate-800">{totalCount.toLocaleString()}</span>
             <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
-              {isLive ? 'DB Scans' : 'Total Images'}
+              {isLive ? 'Total Scans' : 'Total Images'}
             </span>
           </div>
         </div>

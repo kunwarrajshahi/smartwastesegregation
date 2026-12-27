@@ -21,7 +21,7 @@ export const SupportedCategoriesGrid = ({ onCategoryClick }) => {
           Supported Waste Categories
         </CardTitle>
         <CardDescription>
-          Multi-class optical segmentation trained to identify municipal recyclables, compostables, and residual waste
+          Nine waste categories grouped into recyclable, compostable, and residual bins
         </CardDescription>
       </CardHeader>
       <CardContent>

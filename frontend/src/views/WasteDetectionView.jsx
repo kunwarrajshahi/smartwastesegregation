@@ -9,7 +9,7 @@ import { useToast } from '../design-system/Toast';
 import { usePrediction } from '../hooks/usePrediction';
 import { API_BASE_URL } from '../services/api';
 import { WASTE_CATEGORIES, normalizeCategoryKey } from '../design-system/tokens';
-import { AlertTriangle, Server, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 
 export const WasteDetectionView = ({ onNewPrediction }) => {
   const toast = useToast();
@@ -105,7 +105,7 @@ export const WasteDetectionView = ({ onNewPrediction }) => {
       }
 
       toast.success(
-        'Inference Successful',
+        'Classification Complete',
         `${response.filename}: ${response.predicted_class} (${response.confidence_percentage}%)`
       );
     } catch (err) {
@@ -123,50 +123,22 @@ export const WasteDetectionView = ({ onNewPrediction }) => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Waste Detection & Classification"
-        subtitle="Upload or browse waste imagery to classify in real-time using our FastAPI PyTorch ResNet18 service."
-        breadcrumbs={['EcoSort AI', 'Inference', 'Waste Detection']}
-        actions={
-          <div className="flex items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold border ${
-                isBackendOnline === true
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : isBackendOnline === false
-                  ? 'bg-rose-50 text-rose-800 border-rose-200'
-                  : 'bg-slate-100 text-slate-700 border-slate-200'
-              }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isBackendOnline === true
-                    ? 'bg-emerald-500'
-                    : isBackendOnline === false
-                    ? 'bg-rose-500'
-                    : 'bg-slate-400 animate-pulse'
-                }`}
-              />
-              {isBackendOnline === true
-                ? 'FastAPI Backend Online'
-                : isBackendOnline === false
-                ? 'Backend Offline (port 8000)'
-                : 'Connecting to Backend...'}
-            </span>
-          </div>
-        }
+        title="Waste Detection"
+        subtitle="Upload a waste photo or pick a sample below to identify its category and disposal bin."
+        breadcrumbs={['EcoSort', 'Waste Detection']}
       />
 
-      {/* Backend Connection Warning if Offline */}
+      {/* Friendly notice if service is temporarily unreachable */}
       {isBackendOnline === false && (
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-amber-100 text-amber-800 shrink-0">
-              <Server size={18} />
+              <AlertTriangle size={18} />
             </div>
             <div>
-              <p className="font-bold">FastAPI Server Not Detected at http://127.0.0.1:8000</p>
+              <p className="font-semibold">Classification service is currently unavailable</p>
               <p className="text-amber-700 mt-0.5">
-                Ensure the backend is running via <code className="bg-amber-100/80 px-1 py-0.5 rounded font-mono font-bold">uvicorn app.main:app --host 127.0.0.1 --port 8000</code>.
+                Please make sure the service is running and try again.
               </p>
             </div>
           </div>
@@ -176,7 +148,7 @@ export const WasteDetectionView = ({ onNewPrediction }) => {
             leftIcon={RefreshCw}
             onClick={() => checkBackendHealth()}
           >
-            Check Again
+            Retry
           </Button>
         </div>
       )}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trash2, Sparkles, Check, FileText, Scale } from 'lucide-react';
+import { Trash2, Scan, FileText, Scale, Loader2 } from 'lucide-react';
 import Button from '../../design-system/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../../design-system/Card';
 
@@ -31,30 +31,25 @@ export const ImagePreviewCard = ({
         <CardTitle className="text-sm sm:text-base">Selected Image Preview</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Viewport Frame with Laser Scanning Line when analyzing */}
+        {/* Preview Frame */}
         <div className="relative rounded-xl overflow-hidden bg-slate-950 aspect-[4/3] sm:aspect-video flex items-center justify-center border border-slate-200">
           <img
             src={imageData.previewUrl}
             alt={imageData.name}
             className={`w-full h-full object-contain transition-all duration-300 ${
-              isAnalyzing ? 'scale-105 brightness-75' : ''
+              isAnalyzing ? 'brightness-75' : ''
             }`}
           />
 
-          {/* Scanning Animation */}
+          {/* Loading Overlay */}
           {isAnalyzing && (
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <div className="w-full h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_15px_#10B981] animate-bounce" />
-              <div className="absolute inset-0 bg-emerald-500/10 backdrop-blur-[0.5px]" />
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-forest-900/90 text-white text-xs font-mono border border-emerald-500/40 shadow-lg flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                ResNet18 Feature Extraction...
+            <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+              <div className="px-4 py-2 rounded-full bg-white/95 text-slate-800 text-xs font-medium shadow-md flex items-center gap-2">
+                <Loader2 size={14} className="animate-spin text-forest-700" />
+                Analyzing image...
               </div>
             </div>
           )}
-
-          {/* Grid overlay */}
-          <div className="absolute inset-0 pointer-events-none opacity-15 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
         </div>
 
         {/* File Metadata & Actions */}
@@ -92,12 +87,12 @@ export const ImagePreviewCard = ({
             <Button
               size="md"
               variant="primary"
-              leftIcon={Sparkles}
+              leftIcon={Scan}
               isLoading={isAnalyzing}
               onClick={onAnalyze}
               className="w-full sm:w-auto shrink-0 shadow-sm"
             >
-              {isAnalyzing ? 'Classifying Waste...' : 'Analyze Waste'}
+              {isAnalyzing ? 'Analyzing...' : 'Analyze Waste'}
             </Button>
           </div>
         </div>

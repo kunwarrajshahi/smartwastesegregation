@@ -7,7 +7,7 @@ import { SAMPLE_DETECTION_PRESETS } from '../data/mockData';
 import { WASTE_CATEGORIES, normalizeCategoryKey } from '../design-system/tokens';
 import { predictImage } from '../services/predictionService';
 import { API_BASE_URL } from '../services/api';
-import { Camera, Sparkles, Check, ArrowRight, Upload, AlertCircle, RefreshCw } from 'lucide-react';
+import { Scan, Upload } from 'lucide-react';
 
 export const QuickScanModal = ({ isOpen, onClose, onScanComplete }) => {
   const toast = useToast();
@@ -16,18 +16,27 @@ export const QuickScanModal = ({ isOpen, onClose, onScanComplete }) => {
   const [customPreview, setCustomPreview] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
   const [mode, setMode] = useState('preset'); // 'preset' | 'upload'
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
       setCustomFile(file);
+      setError(null);
       const url = URL.createObjectURL(file);
       setCustomPreview(url);
     }
   };
 
   const handleClassify = async () => {
+    setError(null);
+
+    if (mode === 'upload' && !customFile) {
+      setError('Please select an image file first.');
+      return;
+    }
+
     setIsProcessing(true);
     try {
       let fileToUpload;
@@ -41,98 +50,55 @@ export const QuickScanModal = ({ isOpen, onClose, onScanComplete }) => {
       } else {
         filename = selectedItem.filename;
         previewDisplay = selectedItem.imageUrl;
-        try {
-          const res = await fetch(selectedItem.imageUrl);
-          const blob = await res.blob();
-          fileToUpload = new File([blob], filename, { type: blob.type || 'image/jpeg' });
-        } catch {
-          // If fetch fails in browser sandbox, fallback
-          fileToUpload = null;
+        const res = await fetch(selectedItem.imageUrl);
+        if (!res.ok) {
+          throw new Error('Could not load the selected sample image.');
         }
+        const blob = await res.blob();
+        fileToUpload = new File([blob], filename, { type: blob.type || 'image/jpeg' });
       }
 
-      let scanRecord;
-      if (fileToUpload) {
-        const response = await predictImage(fileToUpload, filename, 0.05);
-        const catKey = normalizeCategoryKey(response.predicted_class);
-        const catMeta = WASTE_CATEGORIES[catKey] || WASTE_CATEGORIES.miscellaneous_trash;
-        const finalImgUrl = response.image_url
-          ? (response.image_url.startsWith('http') ? response.image_url : `${API_BASE_URL}${response.image_url}`)
-          : previewDisplay;
+      const response = await predictImage(fileToUpload, filename, 0.05);
+      const catKey = normalizeCategoryKey(response.predicted_class);
+      const catMeta = WASTE_CATEGORIES[catKey] || WASTE_CATEGORIES.miscellaneous_trash;
+      const finalImgUrl = response.image_url
+        ? (response.image_url.startsWith('http') ? response.image_url : `${API_BASE_URL}${response.image_url}`)
+        : previewDisplay;
 
-        scanRecord = {
-          id: response.scan_id ? `SCN-${response.scan_id}` : `SCN-${Math.floor(1000 + Math.random() * 9000)}`,
-          scan_id: response.scan_id,
-          filename: response.filename || filename,
-          item: response.predicted_class,
-          category: catKey,
-          predictedClass: response.predicted_class,
-          confidence: response.confidence,
-          confidence_percentage: response.confidence_percentage,
-          top_predictions: response.top_predictions,
-          fileSize: 'Standard Payload',
-          timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
-          timeAgo: 'Just now',
-          destinationBin: response.disposal_recommendation || catMeta?.binName || 'General Waste Bin',
-          imageUrl: finalImgUrl,
-          sampleImage: finalImgUrl,
-          isSample: false,
-          isVerified: false,
-        };
+      const scanRecord = {
+        id: response.scan_id ? `SCN-${response.scan_id}` : `SCN-${Math.floor(1000 + Math.random() * 9000)}`,
+        scan_id: response.scan_id,
+        filename: response.filename || filename,
+        item: response.predicted_class,
+        category: catKey,
+        predictedClass: response.predicted_class,
+        confidence: response.confidence,
+        confidence_percentage: response.confidence_percentage,
+        top_predictions: response.top_predictions,
+        fileSize: fileToUpload.size ? `${(fileToUpload.size / 1024).toFixed(1)} KB` : 'Sample Image',
+        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
+        timeAgo: 'Just now',
+        destinationBin: response.disposal_recommendation || catMeta?.binName || 'General Waste Bin',
+        imageUrl: finalImgUrl,
+        sampleImage: finalImgUrl,
+        isSample: false,
+        isVerified: false,
+      };
 
-        setResult(scanRecord);
-      } else {
-        // Fallback for preset simulation if offline
-        scanRecord = {
-          id: `SCN-${Math.floor(1000 + Math.random() * 9000)}`,
-          filename: selectedItem.filename,
-          item: selectedItem.name,
-          category: selectedItem.category,
-          predictedClass: selectedItem.name,
-          confidence: selectedItem.confidence,
-          fileSize: selectedItem.fileSize,
-          timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
-          timeAgo: 'Just now',
-          destinationBin: WASTE_CATEGORIES[selectedItem.category]?.binName || 'Recycling Bin',
-          imageUrl: selectedItem.imageUrl,
-          sampleImage: selectedItem.imageUrl,
-          isSample: false,
-          isVerified: false,
-        };
-        setResult(scanRecord);
-      }
+      setResult(scanRecord);
 
       if (onScanComplete) {
         onScanComplete(scanRecord);
       }
 
       toast.success(
-        'Classification Success',
+        'Scan Complete',
         `${scanRecord.predictedClass} detected (${Math.round(scanRecord.confidence * 100)}% confidence).`
       );
     } catch (err) {
-      console.warn('Backend inference failed, falling back to simulated inference:', err);
-      // Fallback gracefully so quick scan never breaks
-      const scanRecord = {
-        id: `SCN-${Math.floor(1000 + Math.random() * 9000)}`,
-        filename: mode === 'upload' && customFile ? customFile.name : selectedItem.filename,
-        item: mode === 'upload' && customFile ? 'Analyzed Item' : selectedItem.name,
-        category: selectedItem.category,
-        predictedClass: selectedItem.name,
-        confidence: selectedItem.confidence,
-        fileSize: '1.2 MB',
-        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
-        timeAgo: 'Just now',
-        destinationBin: WASTE_CATEGORIES[selectedItem.category]?.binName || 'Recycling Bin',
-        imageUrl: mode === 'upload' && customPreview ? customPreview : selectedItem.imageUrl,
-        sampleImage: mode === 'upload' && customPreview ? customPreview : selectedItem.imageUrl,
-        isSample: false,
-      };
-      setResult(scanRecord);
-      if (onScanComplete) {
-        onScanComplete(scanRecord);
-      }
-      toast.info('Rapid Scan Complete', `${scanRecord.item} classified successfully.`);
+      const msg = err?.message || 'Unable to classify image right now. Please try again.';
+      setError(msg);
+      toast.error('Classification Failed', msg);
     } finally {
       setIsProcessing(false);
     }
@@ -140,6 +106,7 @@ export const QuickScanModal = ({ isOpen, onClose, onScanComplete }) => {
 
   const handleReset = () => {
     setResult(null);
+    setError(null);
     setCustomFile(null);
     setCustomPreview(null);
   };
@@ -156,8 +123,8 @@ export const QuickScanModal = ({ isOpen, onClose, onScanComplete }) => {
         handleReset();
         onClose();
       }}
-      title="Rapid Waste Classifier"
-      subtitle="Run instantaneous edge AI inference on waste samples"
+      title="Quick Scan"
+      subtitle="Classify a waste photo or try a sample"
       size="md"
       footer={
         result ? (
@@ -184,17 +151,22 @@ export const QuickScanModal = ({ isOpen, onClose, onScanComplete }) => {
             <Button
               variant="primary"
               size="sm"
-              leftIcon={Sparkles}
+              leftIcon={Scan}
               isLoading={isProcessing}
               onClick={handleClassify}
             >
-              Run AI Classification
+              Classify Waste
             </Button>
           </>
         )
       }
     >
       <div className="space-y-4">
+        {error && (
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+            {error}
+          </div>
+        )}
         {!result ? (
           <>
             {/* Mode Switcher */}
@@ -226,7 +198,7 @@ export const QuickScanModal = ({ isOpen, onClose, onScanComplete }) => {
             {mode === 'preset' ? (
               <>
                 <p className="text-xs text-slate-500">
-                  Select a waste sample from the optical camera queue:
+                  Choose a sample image:
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto p-1">
@@ -293,7 +265,7 @@ export const QuickScanModal = ({ isOpen, onClose, onScanComplete }) => {
               />
               <div className="space-y-1">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-forest-700">
-                  Target Identified
+                  Predicted Category
                 </span>
                 <h4 className="text-base font-bold text-slate-900">{result.predictedClass}</h4>
                 <div className="flex items-center gap-2">
@@ -317,8 +289,8 @@ export const QuickScanModal = ({ isOpen, onClose, onScanComplete }) => {
                 <span className="font-mono text-slate-800">{result.id}</span>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span className="text-slate-500">Action:</span>
-                <span className="text-emerald-700 font-semibold">Persisted to Audit Log</span>
+                <span className="text-slate-500">Status:</span>
+                <span className="text-emerald-700 font-semibold">Saved to scan history</span>
               </div>
             </div>
           </div>

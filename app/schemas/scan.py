@@ -10,6 +10,7 @@ class ScanItemResponse(BaseModel):
 
     id: str
     user_id: Optional[str] = None
+    user_email: Optional[str] = None
     filename: str
     image_url: Optional[str] = None
     predicted_class: str

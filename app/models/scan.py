@@ -31,3 +31,7 @@ class Scan(Base):
 
     # Relationships
     user = relationship("User", back_populates="scans")
+
+    @property
+    def user_email(self) -> str | None:
+        return self.user.email if self.user else None

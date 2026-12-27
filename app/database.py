@@ -5,13 +5,21 @@ and database initialization/seeding utilities.
 """
 
 import logging
-from typing import Generator
+from typing import Generator, Optional
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 
 from app.config import settings
 
 logger = logging.getLogger("smart_waste_api.database")
+
+_DISALLOWED_DEMO_PASSWORDS = {
+    "admin123",
+    "operator123",
+    "password",
+    "password123",
+    "123456",
+}
 
 # SQLite requires check_same_thread=False for FastAPI multithreaded requests
 connect_args = {}
@@ -186,31 +194,64 @@ def init_db() -> None:
             db.add(default_setting)
             db.commit()
 
-        # Seed default users if none exist
+        # Seed demo users only when explicitly enabled via SEED_DEMO_USERS=true
+        # and passwords are supplied via environment variables (no weak defaults).
         user_count = db.query(User).count()
         admin_user_id = None
         if user_count == 0:
-            logger.info("Seeding default administrator and operator accounts...")
-            admin_id = str(uuid.uuid4())
-            admin_user_id = admin_id
-            admin_user = User(
-                id=admin_id,
-                email="admin@ecosort.ai",
-                hashed_password=hash_password("admin123"),
-                full_name="System Administrator",
-                role="admin",
-                is_active=True,
-            )
-            operator_user = User(
-                id=str(uuid.uuid4()),
-                email="operator@ecosort.ai",
-                hashed_password=hash_password("operator123"),
-                full_name="Sarah Jenkins",
-                role="operator",
-                is_active=True,
-            )
-            db.add_all([admin_user, operator_user])
-            db.commit()
+            if not settings.SEED_DEMO_USERS:
+                logger.info("Demo user seeding disabled (SEED_DEMO_USERS=false).")
+            else:
+                admin_password = (settings.DEMO_ADMIN_PASSWORD or "").strip()
+                operator_password = (settings.DEMO_OPERATOR_PASSWORD or "").strip()
+
+                demo_users = []
+                if admin_password:
+                    if admin_password.lower() in _DISALLOWED_DEMO_PASSWORDS:
+                        raise ValueError(
+                            "DEMO_ADMIN_PASSWORD uses a disallowed weak default password."
+                        )
+                    admin_id = str(uuid.uuid4())
+                    admin_user_id = admin_id
+                    demo_users.append(
+                        User(
+                            id=admin_id,
+                            email=settings.DEMO_ADMIN_EMAIL,
+                            hashed_password=hash_password(admin_password),
+                            full_name="System Administrator",
+                            role="admin",
+                            is_active=True,
+                        )
+                    )
+
+                if operator_password:
+                    if operator_password.lower() in _DISALLOWED_DEMO_PASSWORDS:
+                        raise ValueError(
+                            "DEMO_OPERATOR_PASSWORD uses a disallowed weak default password."
+                        )
+                    demo_users.append(
+                        User(
+                            id=str(uuid.uuid4()),
+                            email=settings.DEMO_OPERATOR_EMAIL,
+                            hashed_password=hash_password(operator_password),
+                            full_name="Sarah Jenkins",
+                            role="operator",
+                            is_active=True,
+                        )
+                    )
+
+                if demo_users:
+                    logger.info(
+                        "SEED_DEMO_USERS=true: creating %d configured demo account(s).",
+                        len(demo_users),
+                    )
+                    db.add_all(demo_users)
+                    db.commit()
+                else:
+                    logger.warning(
+                        "SEED_DEMO_USERS=true, but neither DEMO_ADMIN_PASSWORD nor "
+                        "DEMO_OPERATOR_PASSWORD is set. Skipping demo user creation."
+                    )
 
         # Seed initial realistic scans if none exist
         scans_count = db.query(Scan).count()

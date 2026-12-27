@@ -81,7 +81,7 @@ export async function apiRequest(endpoint, options = {}) {
       } else if (response.status === 415) {
         errorMessage = 'Unsupported image format. Allowed formats: JPEG, PNG, WEBP, BMP.';
       } else if (response.status === 503) {
-        errorMessage = 'The AI model is unavailable or failed to initialize on the server.';
+        errorMessage = 'Classification service is temporarily unavailable.';
       }
 
       throw new ApiError(errorMessage, response.status, data);
@@ -101,7 +101,7 @@ export async function apiRequest(endpoint, options = {}) {
 
     if (isNetworkError) {
       throw new ApiError(
-        `Unable to reach the backend at ${API_BASE_URL}. Please ensure the FastAPI server is running on port 8000.`,
+        'Unable to connect to the server. Please try again later.',
         0,
         { originalError: error.message }
       );

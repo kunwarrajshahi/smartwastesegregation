@@ -6,6 +6,7 @@ import {
   Eye,
   Filter,
   Info,
+  LogIn,
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { Table } from '../design-system/Table';
@@ -13,6 +14,7 @@ import Button from '../design-system/Button';
 import Badge, { ConfidenceBadge } from '../design-system/Badge';
 import { ConfirmModal } from '../design-system/Modal';
 import { useToast } from '../design-system/Toast';
+import { useAuth } from '../context/AuthContext';
 import { WASTE_CATEGORIES, normalizeCategoryKey } from '../design-system/tokens';
 import { downloadCsvExport } from '../services/analyticsService';
 
@@ -24,6 +26,7 @@ export const ScanHistoryView = ({
   initialSearch = '',
 }) => {
   const toast = useToast();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const [selectedRowIds, setSelectedRowIds] = useState([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
@@ -210,9 +213,9 @@ export const ScanHistoryView = ({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Prediction History & Audit Log"
-        subtitle="Search, filter, and inspect optical classification history across all 9 waste streams with confidence scores and timestamps."
-        breadcrumbs={['EcoSort AI', 'Database', 'Scan History']}
+        title="Scan History"
+        subtitle="Browse, filter, and verify your past waste classifications."
+        breadcrumbs={['EcoSort', 'Scan History']}
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -228,17 +231,39 @@ export const ScanHistoryView = ({
       />
 
       {/* Notice Banner */}
-      <div className="p-3.5 bg-forest-50/70 border border-forest-200/80 rounded-2xl flex items-center justify-between text-xs text-forest-800">
-        <div className="flex items-center gap-2">
-          <Info size={16} className="text-forest-700 shrink-0" />
-          <span>
-            Demonstration preview records are seeded until persistent database storage is connected. Any newly analyzed images in the <strong>Waste Detection</strong> page are dynamically added below.
+      {!isAuthenticated ? (
+        <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900">
+          <div className="flex items-center gap-2.5">
+            <Info size={18} className="text-amber-700 shrink-0" />
+            <div>
+              <p className="font-bold">Sign In Required to View Prediction History</p>
+              <p className="text-amber-700 mt-0.5">
+                Prediction history is strictly isolated per account. Please sign in to view your saved classifications.
+              </p>
+            </div>
+          </div>
+          <Button
+            size="xs"
+            variant="primary"
+            leftIcon={LogIn}
+            onClick={() => openAuthModal && openAuthModal('login')}
+          >
+            Sign In
+          </Button>
+        </div>
+      ) : (
+        <div className="p-3.5 bg-forest-50/70 border border-forest-200/80 rounded-2xl flex items-center justify-between text-xs text-forest-800">
+          <div className="flex items-center gap-2">
+            <Info size={16} className="text-forest-700 shrink-0" />
+            <span>
+              Showing personal prediction history for <strong className="text-forest-900">{user?.email}</strong>. Only your classifications are displayed here.
+            </span>
+          </div>
+          <span className="font-mono text-[11px] font-semibold text-forest-700 shrink-0 hidden sm:inline">
+            {scans.length} {scans.length === 1 ? 'Record' : 'Records'}
           </span>
         </div>
-        <span className="font-mono text-[11px] font-semibold text-forest-700 shrink-0 hidden sm:inline">
-          {scans.length} Total Logs
-        </span>
-      </div>
+      )}
 
       {/* Bulk Action Bar (when rows are selected) */}
       {selectedRowIds.length > 0 && (
@@ -283,6 +308,12 @@ export const ScanHistoryView = ({
         onSelectRow={handleSelectRow}
         onSelectAll={handleSelectAll}
         onRowClick={(row) => onSelectScan && onSelectScan(row)}
+        emptyTitle={isAuthenticated ? 'No prediction records found' : 'Sign in to view history'}
+        emptyMessage={
+          isAuthenticated
+            ? 'You have not performed any waste classifications under this account yet. Classify an image in the Waste Detection tab to start.'
+            : 'Please sign in with your account to view your past prediction logs.'
+        }
       />
 
       {/* Delete Confirmation Modal */}

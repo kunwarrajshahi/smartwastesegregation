@@ -60,14 +60,9 @@ export const EnvironmentalImpactCard = () => {
     <Card className="border-forest-200">
       <CardHeader
         action={
-          <div className="flex items-center gap-2">
-            <Badge variant="forest" size="sm">
-              EPA WARM Methodology
-            </Badge>
-            <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-              Documented Factors
-            </span>
-          </div>
+          <Badge variant="forest" size="sm">
+            EPA WARM Factors
+          </Badge>
         }
       >
         <CardTitle className="flex items-center gap-2">
@@ -75,7 +70,7 @@ export const EnvironmentalImpactCard = () => {
           Environmental Impact & Landfill Diversion
         </CardTitle>
         <CardDescription>
-          Deterministic calculations based on persistent scan weights and EPA carbon emission avoidance factors
+          Estimated environmental savings based on logged scan weights and EPA emission factors
         </CardDescription>
       </CardHeader>
 

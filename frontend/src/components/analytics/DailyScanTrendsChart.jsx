@@ -87,8 +87,8 @@ export const DailyScanTrendsChart = ({ timeRange = '7d' }) => {
         </CardTitle>
         <CardDescription>
           {isLive
-            ? 'Live database telemetry across recyclable, compostable, and residual streams'
-            : 'Automated classification volume compared to residual landfill volume'}
+            ? 'Scan activity across recyclable, compostable, and residual streams'
+            : 'Daily classification volume compared to residual landfill volume'}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1">

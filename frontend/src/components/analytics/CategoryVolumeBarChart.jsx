@@ -52,7 +52,7 @@ export const CategoryVolumeBarChart = () => {
                 : 'bg-slate-100 text-slate-500 border-slate-200'
             }`}
           >
-            {isLive ? 'Live Database Stream' : 'RealWaste Benchmark'}
+            {isLive ? 'Recorded scans' : 'RealWaste dataset'}
           </span>
         }
       >
@@ -62,8 +62,8 @@ export const CategoryVolumeBarChart = () => {
         </CardTitle>
         <CardDescription>
           {isLive
-            ? 'Persistent database image count across all 9 waste classifications'
-            : 'Dataset image count per category across all 9 waste classifications'}
+            ? 'Number of scans across all 9 waste categories'
+            : 'Dataset image count per category across all 9 waste categories'}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1">

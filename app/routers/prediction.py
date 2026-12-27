@@ -79,6 +79,8 @@ async def predict_waste(
     image_url = f"/uploads/scans/{stored_filename}"
 
     try:
+        # Ensure upload directory exists (important on ephemeral container filesystems)
+        settings.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
         # Write image bytes to uploads directory
         with open(stored_path, "wb") as f:
             f.write(image_bytes)
@@ -120,7 +122,7 @@ async def predict_waste(
 
         logger.info(
             f"Scan record saved successfully: ID={scan_id} "
-            f"User={'anonymous' if not current_user else current_user.email}"
+            f"User={'anonymous' if not current_user else current_user.email} (ID={'none' if not current_user else current_user.id})"
         )
     except Exception as exc:
         logger.error(f"Failed to persist scan record to database: {exc}", exc_info=True)

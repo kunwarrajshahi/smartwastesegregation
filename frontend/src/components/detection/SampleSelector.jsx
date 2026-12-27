@@ -1,17 +1,16 @@
 import React from 'react';
 import { SAMPLE_DETECTION_PRESETS } from '../../data/mockData';
 import { WASTE_CATEGORIES, normalizeCategoryKey } from '../../design-system/tokens';
-import Badge from '../../design-system/Badge';
-import { Sparkles } from 'lucide-react';
+import { Images } from 'lucide-react';
 
 export const SampleSelector = ({ onSelectSample, disabled = false }) => {
   return (
     <div className="space-y-3 pt-4 border-t border-slate-200">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sparkles size={16} className="text-forest-700" />
+          <Images size={16} className="text-forest-700" />
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-            Quick Test: 9 RealWaste Category Presets
+            Try a Sample Image
           </h4>
         </div>
         <span className="text-xs text-slate-400">Click any sample to test</span>

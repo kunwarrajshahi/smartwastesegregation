@@ -6,7 +6,7 @@ import { Modal } from '../../design-system/Modal';
 import { useToast } from '../../design-system/Toast';
 import { getRecyclingRules } from '../../services/analyticsService';
 import { updateRecyclingRule } from '../../services/settingsService';
-import { Recycle, CheckCircle2, AlertCircle, XCircle, RefreshCw, Edit2, Save, X, Sparkles } from 'lucide-react';
+import { Recycle, CheckCircle2, AlertCircle, XCircle, RefreshCw, Edit2, Save, Leaf } from 'lucide-react';
 
 export const RecyclingRulesCard = () => {
   const toast = useToast();
@@ -89,7 +89,7 @@ export const RecyclingRulesCard = () => {
     if (s === 'compostable') {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-green-50 text-green-700 border border-green-200">
-          <Sparkles size={12} /> Compostable
+          <Leaf size={12} /> Compostable
         </span>
       );
     }
@@ -128,7 +128,7 @@ export const RecyclingRulesCard = () => {
             Configurable Recycling Rules & Stream Management
           </CardTitle>
           <CardDescription>
-            Backend-governed classification mapping, destination bin assignments, and EPA carbon avoidance factors
+            Category bin assignments, preparation guides, and CO₂ avoidance factors
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

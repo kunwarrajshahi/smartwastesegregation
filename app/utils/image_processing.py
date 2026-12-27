@@ -71,9 +71,9 @@ async def validate_upload_file(file: UploadFile) -> bytes:
             ),
         )
 
-    # Read file content safely, guarding against memory exhaustion
+    # Read file content safely (bounded to max size + 1 byte to guard memory)
     try:
-        content = await file.read()
+        content = await file.read(settings.MAX_UPLOAD_SIZE_BYTES + 1)
     except Exception as exc:
         logger.error(f"Error reading upload file content: {exc}")
         raise HTTPException(

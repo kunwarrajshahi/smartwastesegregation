@@ -4,7 +4,6 @@ import {
   Cpu,
   Layers,
   FileImage,
-  Sparkles,
   RefreshCw,
   Download,
 } from 'lucide-react';
@@ -55,8 +54,8 @@ export const DashboardView = ({
         onRefreshScans ? onRefreshScans() : Promise.resolve(),
       ]);
       toast.success(
-        'Telemetry Refreshed',
-        'Updated dataset metrics and live classification streams from the database.'
+        'Data Refreshed',
+        'Latest metrics and scan history have been updated.'
       );
     } finally {
       setIsRefreshing(false);
@@ -99,34 +98,8 @@ export const DashboardView = ({
     <div className="space-y-7">
       {/* 1. Page Header */}
       <PageHeader
-        title="Municipal Waste Segregation Dashboard"
-        subtitle="Real-time computer vision classification, material diversion metrics, and edge sorter telemetry."
-        badge={
-          <div
-            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-              isBackendOnline === true
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                : isBackendOnline === false
-                ? 'bg-rose-50 border-rose-200 text-rose-800'
-                : 'bg-forest-50 border-forest-200 text-forest-800'
-            }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isBackendOnline === true
-                  ? 'bg-emerald-500 animate-pulse'
-                  : isBackendOnline === false
-                  ? 'bg-rose-500'
-                  : 'bg-slate-400'
-              }`}
-            />
-            {isBackendOnline === true
-              ? `FastAPI Backend Online • ${modelInfo?.model_architecture || 'ResNet18'} Active`
-              : isBackendOnline === false
-              ? 'FastAPI Server Offline (port 8000)'
-              : 'Checking Backend API...'}
-          </div>
-        }
+        title="Dashboard"
+        subtitle="Overview of waste classifications, category distribution, and recycling progress."
         actions={
           <>
             <Button
@@ -159,9 +132,9 @@ export const DashboardView = ({
           title={DATASET_METRICS.totalImagesClassified.title}
           value={totalClassified}
           unit={DATASET_METRICS.totalImagesClassified.unit}
-          change={overview?.total_scans ? `+${overview.total_scans} in DB` : DATASET_METRICS.totalImagesClassified.change}
+          change={overview?.total_scans ? `+${overview.total_scans} logged` : DATASET_METRICS.totalImagesClassified.change}
           changeType={DATASET_METRICS.totalImagesClassified.changeType}
-          period={overview?.total_scans ? 'Live DB + Benchmark' : DATASET_METRICS.totalImagesClassified.period}
+          period={overview?.total_scans ? 'Total scans' : DATASET_METRICS.totalImagesClassified.period}
           icon={FileImage}
           progress={DATASET_METRICS.totalImagesClassified.progress}
         />
@@ -220,7 +193,7 @@ export const DashboardView = ({
         predictions={predictions}
         onSelectScan={onSelectScan}
         onViewAllClick={() => onNavigate('history')}
-        isBackendOnline={isBackendOnline}
+        onScanClick={() => onNavigate('detection')}
         onRefreshScans={onRefreshScans}
       />
     </div>

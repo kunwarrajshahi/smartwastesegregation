@@ -140,12 +140,30 @@ class TestAnalyticsEndpoints:
         assert "total_weight_kg" in data
         assert "landfill_diversion_rate" in data
 
-    def test_get_categories(self, client: TestClient):
-        resp = client.get("/api/analytics/categories")
+    def test_get_categories(self, client: TestClient, test_user_token):
+        token, _ = test_user_token
+        headers = {"Authorization": f"Bearer {token}"}
+
+        # Create a real scan owned by the authenticated test user so categories are populated
+        img = Image.new("RGB", (224, 224), color=(73, 109, 137))
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG")
+        pred_resp = client.post(
+            "/predict",
+            headers=headers,
+            files={"file": ("analytics_test.jpg", buf.getvalue(), "image/jpeg")},
+        )
+        assert pred_resp.status_code == 200
+
+        resp = client.get("/api/analytics/categories", headers=headers)
         assert resp.status_code == 200
         data = resp.json()
         assert isinstance(data, list)
         assert len(data) > 0
+        assert "category" in data[0]
+        assert "count" in data[0]
+        assert "weight_kg" in data[0]
+        assert "percentage" in data[0]
 
     def test_get_environmental_impact(self, client: TestClient):
         resp = client.get("/api/analytics/environmental")

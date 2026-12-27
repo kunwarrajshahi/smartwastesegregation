@@ -8,7 +8,7 @@ import DailyScanTrendsChart from '../components/analytics/DailyScanTrendsChart';
 import ModelPerformanceOverview from '../components/analytics/ModelPerformanceOverview';
 import EnvironmentalImpactCard from '../components/analytics/EnvironmentalImpactCard';
 import { downloadCsvExport } from '../services/analyticsService';
-import { Download, Calendar, Sparkles } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 export const AnalyticsView = ({ modelInfo }) => {
   const toast = useToast();
@@ -19,7 +19,7 @@ export const AnalyticsView = ({ modelInfo }) => {
     setIsExporting(true);
     try {
       await downloadCsvExport();
-      toast.success('Analytics Exported', 'Downloaded persistent database telemetry and metrics to CSV.');
+      toast.success('Analytics Exported', 'Analytics report downloaded as CSV.');
     } catch (err) {
       toast.error('Export Failed', err.message || 'Could not export database records.');
     } finally {
@@ -30,9 +30,9 @@ export const AnalyticsView = ({ modelInfo }) => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Waste Segregation Analytics"
-        subtitle="In-depth material stream distribution, recyclable vs non-recyclable ratios, and ResNet18 model performance metrics."
-        breadcrumbs={['EcoSort AI', 'Reporting', 'Analytics']}
+        title="Analytics"
+        subtitle="Waste category breakdown, recycling trends, environmental savings, and model performance."
+        breadcrumbs={['EcoSort', 'Analytics']}
         actions={
           <div className="flex items-center gap-2">
             <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80">

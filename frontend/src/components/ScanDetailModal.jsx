@@ -52,7 +52,7 @@ export const ScanDetailModal = ({
       isOpen={isOpen}
       onClose={onClose}
       size="lg"
-      title={`Scan Telemetry — ${scan.id}`}
+      title={`Scan Details — ${scan.id}`}
       subtitle={`Captured ${scan.timestamp || scan.timeAgo || 'Recently'} • ${scan.filename || scan.item}`}
       footer={
         <div className="flex items-center justify-between w-full">
@@ -116,14 +116,14 @@ export const ScanDetailModal = ({
 
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs space-y-2">
                 <div className="flex justify-between text-slate-600">
-                  <span className="text-slate-400">Payload Weight</span>
+                  <span className="text-slate-400">Item Weight</span>
                   <span className="font-mono text-slate-800">
                     {scan.weight_kg !== undefined ? `${scan.weight_kg} kg` : '0.050 kg'}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span className="text-slate-400">Backbone Model</span>
-                  <span className="font-semibold text-slate-800">PyTorch ResNet18</span>
+                  <span className="text-slate-400">Model</span>
+                  <span className="font-semibold text-slate-800">ResNet18</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span className="text-slate-400">Audit Status</span>

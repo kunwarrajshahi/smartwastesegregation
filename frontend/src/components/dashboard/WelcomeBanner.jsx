@@ -1,47 +1,29 @@
 import React from 'react';
-import { Sparkles, Scan, ArrowRight, ShieldCheck, Leaf } from 'lucide-react';
+import { Scan, ArrowRight, ShieldCheck, Leaf } from 'lucide-react';
 import Button from '../../design-system/Button';
-import Badge from '../../design-system/Badge';
 
 /**
- * Dashboard AI Welcome & Sustainability Section
+ * Dashboard Welcome Banner
  */
 export const WelcomeBanner = ({ onScanClick }) => {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-forest-900 via-forest-800 to-forest-700 text-white p-6 sm:p-8 shadow-card border border-forest-600/50">
-      {/* Decorative ambient background blur */}
-      <div className="absolute top-0 right-0 -mt-10 -mr-10 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 -mb-12 w-60 h-60 bg-forest-400/10 rounded-full blur-2xl pointer-events-none" />
-
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <div className="rounded-2xl bg-gradient-to-r from-forest-900 to-forest-800 text-white p-6 sm:p-8 shadow-card border border-forest-700/50">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="max-w-2xl space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="forest" size="sm" className="bg-white/15 text-forest-100 border-white/20">
-              <Sparkles size={12} className="mr-1 inline text-emerald-300" />
-              AI Waste Management v1.0
-            </Badge>
-            <span className="text-[11px] text-forest-200/90 font-medium">
-              Trained on RealWaste Dataset (4,752 images)
-            </span>
-          </div>
-
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-            Automated Waste Segregation & Purity Intelligence
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+            Smart Waste Segregation
           </h2>
 
           <p className="text-xs sm:text-sm text-forest-100/90 leading-relaxed max-w-xl">
-            Leverage fine-tuned deep learning to classify solid municipal waste across 9 distinct recyclable and compostable categories. Reduce landfill contamination and accelerate material recovery with real-time computer vision inference.
+            Upload a photo to sort waste across 9 recyclable, compostable, and residual categories with clear bin-disposal instructions.
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-forest-200">
+          <div className="pt-1 flex flex-wrap items-center gap-4 text-xs text-forest-200">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck size={15} className="text-emerald-400" /> 9 Classification Classes
+              <ShieldCheck size={15} className="text-emerald-400" /> 9 Waste Categories
             </span>
             <span className="flex items-center gap-1.5">
-              <Leaf size={15} className="text-emerald-400" /> 72.0% Recyclable Recovery
-            </span>
-            <span className="text-forest-300/70 text-[11px]">
-              • Preview Telemetry Mode
+              <Leaf size={15} className="text-emerald-400" /> Trained on RealWaste (4,752 images)
             </span>
           </div>
         </div>
@@ -49,13 +31,13 @@ export const WelcomeBanner = ({ onScanClick }) => {
         <div className="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <Button
             size="lg"
-            variant="success"
+            variant="secondary"
             leftIcon={Scan}
             rightIcon={ArrowRight}
             onClick={onScanClick}
-            className="shadow-md bg-emerald-500 hover:bg-emerald-600 font-semibold text-forest-950 hover:text-white"
+            className="shadow-sm bg-white hover:bg-forest-50 font-semibold text-forest-900 border-0"
           >
-            Scan Waste Now
+            Scan Waste
           </Button>
         </div>
       </div>

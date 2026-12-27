@@ -11,7 +11,7 @@ import { TOKEN_STORAGE_KEY } from './authService';
  * Get aggregate overview KPIs.
  * Endpoint: GET /api/analytics/overview
  */
-export async function getOverview(userOnly = false) {
+export async function getOverview(userOnly = true) {
   const query = userOnly ? '?user_only=true' : '';
   return await apiRequest(`/api/analytics/overview${query}`, {
     method: 'GET',
@@ -22,7 +22,7 @@ export async function getOverview(userOnly = false) {
  * Get category-wise distribution breakdown.
  * Endpoint: GET /api/analytics/categories
  */
-export async function getCategoryDistribution(userOnly = false) {
+export async function getCategoryDistribution(userOnly = true) {
   const query = userOnly ? '?user_only=true' : '';
   return await apiRequest(`/api/analytics/categories${query}`, {
     method: 'GET',
@@ -33,7 +33,7 @@ export async function getCategoryDistribution(userOnly = false) {
  * Get verified environmental impact and EPA equivalent statistics.
  * Endpoint: GET /api/analytics/environmental
  */
-export async function getEnvironmentalImpact(userOnly = false) {
+export async function getEnvironmentalImpact(userOnly = true) {
   const query = userOnly ? '?user_only=true' : '';
   return await apiRequest(`/api/analytics/environmental${query}`, {
     method: 'GET',
@@ -46,7 +46,7 @@ export async function getEnvironmentalImpact(userOnly = false) {
  * @param {'daily' | 'weekly' | 'monthly'} timeframe
  * @param {boolean} userOnly
  */
-export async function getTrends(timeframe = 'weekly', userOnly = false) {
+export async function getTrends(timeframe = 'weekly', userOnly = true) {
   const params = new URLSearchParams();
   if (timeframe) params.append('timeframe', timeframe);
   if (userOnly) params.append('user_only', 'true');
@@ -60,7 +60,7 @@ export async function getTrends(timeframe = 'weekly', userOnly = false) {
 /**
  * Trigger CSV export download directly in the browser.
  */
-export async function downloadCsvExport(userOnly = false) {
+export async function downloadCsvExport(userOnly = true) {
   const token = typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_STORAGE_KEY) : null;
   const headers = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
